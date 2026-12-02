@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateJadwalDto {
   @IsString()
@@ -13,11 +13,11 @@ export class CreateJadwalDto {
   @IsNotEmpty()
   jam!: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  ruangan!: string;
+  ruangan?: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  dosen!: string;
+  dosen?: string;
 }
