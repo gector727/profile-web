@@ -63,20 +63,22 @@ const jadwalStatus = document.getElementById("jadwalStatus");
 const jadwalBody = document.getElementById("jadwalBody");
 const API_URL = "http://localhost:3000/api/jadwal";
 
-function tampilkanJadwal(jadwal) {
-    jadwalBody.innerHTML = jadwal.map((item) => `
-        <tr>
-            <td>${item.hari}</td>
-            <td>${item.jam}</td>
-            <td>${item.mataKuliah}</td>
-            <td>${item.ruangan}</td>
-            <td>${item.dosen}</td>
-        </tr>
-    `).join("");
-    jadwalStatus.textContent = "Jadwal berhasil dimuat.";
+function tampilkanJadwal(response) {
+    jadwalBody.replaceChildren();
+    response.data.forEach((item) => {
+        const row = document.createElement("tr");
+        [item.hari, item.jam, item.mataKuliah, item.ruangan ?? "—", item.dosen ?? "—"]
+            .forEach((value) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+        jadwalBody.appendChild(row);
+    });
+    jadwalStatus.textContent = `Jadwal berhasil dimuat (halaman ${response.page} dari ${response.totalPages}).`;
 }
 
-fetch(API_URL)
+fetch(`${API_URL}?page=1&limit=100`)
     .then((response) => {
         if (!response.ok) {
             throw new Error(`Gagal memuat jadwal (${response.status}).`);
@@ -84,7 +86,7 @@ fetch(API_URL)
         return response.json();
     })
     .then((jadwal) => {
-        if (!Array.isArray(jadwal)) {
+        if (!jadwal || !Array.isArray(jadwal.data)) {
             throw new Error("Format data jadwal tidak valid.");
         }
         tampilkanJadwal(jadwal);
